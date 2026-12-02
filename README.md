@@ -81,3 +81,4 @@ python training/train.py --data-dir ./dataset_odir4 --arch mobilenetv2 --epochs 
 
 ## ⚠️ Disclaimer
 This project is built for academic and educational purposes and is not a substitute for clinical medical diagnosis.
+# Eye_Diseases_diagnosis
