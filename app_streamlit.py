@@ -36,11 +36,19 @@ h1,h2,h3 { font-family:'Manrope',sans-serif !important; color:var(--ink); letter
 .card { background:#fff; border:1px solid #e4ebf3; border-radius:20px; padding:1.35rem 1.5rem; box-shadow:0 8px 28px #17365d0c; }
 .section-label { color:var(--muted); font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; margin-bottom:.35rem; }
 .hint { color:var(--muted); font-size:.9rem; }
-[data-testid="stFileUploader"] section { border:1.5px dashed #9eb6ce; background:#f7faff; border-radius:16px; }
+[data-testid="stFileUploader"] { margin-top:.8rem; }
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploaderDropzone"] { border:2px dashed #8aa9cc !important; background:#f2f7ff !important; border-radius:16px !important; }
+[data-testid="stFileUploader"] section *,
+[data-testid="stFileUploaderDropzone"] * { color:#20324b !important; opacity:1 !important; }
+[data-testid="stFileUploader"] button,
+[data-testid="stFileUploaderDropzone"] button { background:#fff !important; border:1px solid #9bb4d0 !important; border-radius:10px !important; color:#174ea6 !important; font-weight:700 !important; }
+[data-testid="stFileUploader"] small { color:#53657d !important; }
 [data-testid="stButton"] button[kind="primary"] { border:0; border-radius:12px; background:linear-gradient(100deg,#2563eb,#128b91); font-weight:700; min-height:3rem; box-shadow:0 7px 18px #2563eb2a; }
 [data-testid="stSelectbox"] > div > div { border-radius:12px; }
 [data-testid="stMetric"] { background:#f6f9fd; border:1px solid #e7edf5; border-radius:14px; padding:1rem; }
 .result-box { padding:1.25rem 1.4rem; border-radius:16px; background:#f1f8f7; border:1px solid #d9eeea; margin:.8rem 0 1rem; }
+.empty-state { padding:1rem 1.15rem; border-radius:14px; background:#f1f6fc; border:1px solid #dce7f4; color:#53657d; font-size:.94rem; line-height:1.5; margin-top:.85rem; }
 .footer-note { color:#8090a5; font-size:.8rem; text-align:center; margin-top:2rem; }
 </style>
 """, unsafe_allow_html=True)
@@ -128,7 +136,7 @@ with left:
     st.markdown('<div class="card"><div class="section-label">01 · Add an image</div><h3 style="margin-top:0">Upload retinal image</h3><p class="hint">Choose a clear JPG, PNG, or BMP image to begin.</p></div>', unsafe_allow_html=True)
     uploaded_file = st.file_uploader("Choose an eye image", type=["jpg", "jpeg", "png", "bmp"], label_visibility="collapsed")
     if uploaded_file is None:
-        st.info("Your image preview and analysis will appear here after you upload a file.")
+        st.markdown('<div class="empty-state">📷 Your image preview will appear here after you choose a file.</div>', unsafe_allow_html=True)
     else:
         try:
             image = Image.open(uploaded_file).convert("RGB")
