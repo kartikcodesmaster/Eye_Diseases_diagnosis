@@ -47,7 +47,13 @@ h1,h2,h3 { font-family:'Manrope',sans-serif !important; color:var(--ink); letter
 [data-testid="stButton"] button[kind="primary"] { border:0; border-radius:12px; background:linear-gradient(100deg,#2563eb,#128b91); font-weight:700; min-height:3rem; box-shadow:0 7px 18px #2563eb2a; }
 [data-testid="stSelectbox"] > div > div { border-radius:12px; }
 [data-testid="stMetric"] { background:#f6f9fd; border:1px solid #e7edf5; border-radius:14px; padding:1rem; }
-.result-box { padding:1.25rem 1.4rem; border-radius:16px; background:#f1f8f7; border:1px solid #d9eeea; margin:.8rem 0 1rem; }
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"] { color:#17243a !important; opacity:1 !important; }
+.result-box { padding:1.25rem 1.4rem; border-radius:16px; background:#f1f8f7; border:1px solid #d9eeea; margin:.8rem 0 1rem; color:#26364b; }
+.result-box .section-label { color:#53657d; }
+.result-box span { color:#34465c; }
+.stCaption, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color:#53657d !important; opacity:1 !important; }
 .empty-state { padding:1rem 1.15rem; border-radius:14px; background:#f1f6fc; border:1px solid #dce7f4; color:#53657d; font-size:.94rem; line-height:1.5; margin-top:.85rem; }
 .footer-note { color:#8090a5; font-size:.8rem; text-align:center; margin-top:2rem; }
 </style>
