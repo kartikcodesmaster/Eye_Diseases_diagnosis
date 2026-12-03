@@ -16,8 +16,34 @@ import tensorflow as tf
 st.set_page_config(
     page_title="Eye Disease Detection",
     page_icon="👁️",
-    layout="centered",
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root { --ink:#17243a; --muted:#62718a; --blue:#2563eb; --teal:#0f9b8e; }
+.stApp { background: linear-gradient(135deg,#f4f8ff 0%,#f7fbfa 54%,#eef7f8 100%); color:var(--ink); }
+[data-testid="stHeader"] { background:transparent; }
+[data-testid="stAppViewContainer"] .main .block-container { max-width:1180px; padding:2.2rem 2rem 4rem; }
+html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
+h1,h2,h3 { font-family:'Manrope',sans-serif !important; color:var(--ink); letter-spacing:-.035em; }
+.hero { padding:2rem 2.2rem; border-radius:24px; color:white; background:linear-gradient(115deg,#123b68 0%,#176b83 55%,#18a59a 100%); box-shadow:0 16px 40px #123b6825; margin:0 0 1.5rem; }
+.hero .eyebrow { text-transform:uppercase; letter-spacing:.16em; font-size:.76rem; font-weight:700; opacity:.78; }
+.hero h1 { color:white !important; font-size:2.35rem; margin:.4rem 0 .45rem; }
+.hero p { color:#e2f3f4; font-size:1rem; margin:0; max-width:680px; }
+.card { background:#fff; border:1px solid #e4ebf3; border-radius:20px; padding:1.35rem 1.5rem; box-shadow:0 8px 28px #17365d0c; }
+.section-label { color:var(--muted); font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; margin-bottom:.35rem; }
+.hint { color:var(--muted); font-size:.9rem; }
+[data-testid="stFileUploader"] section { border:1.5px dashed #9eb6ce; background:#f7faff; border-radius:16px; }
+[data-testid="stButton"] button[kind="primary"] { border:0; border-radius:12px; background:linear-gradient(100deg,#2563eb,#128b91); font-weight:700; min-height:3rem; box-shadow:0 7px 18px #2563eb2a; }
+[data-testid="stSelectbox"] > div > div { border-radius:12px; }
+[data-testid="stMetric"] { background:#f6f9fd; border:1px solid #e7edf5; border-radius:14px; padding:1rem; }
+.result-box { padding:1.25rem 1.4rem; border-radius:16px; background:#f1f8f7; border:1px solid #d9eeea; margin:.8rem 0 1rem; }
+.footer-note { color:#8090a5; font-size:.8rem; text-align:center; margin-top:2rem; }
+</style>
+""", unsafe_allow_html=True)
 
 DISEASE_INFO = {
     "Normal": ("🟢 Normal", "#16a34a", "Healthy retina with no visible signs of eye disease."),
@@ -64,47 +90,79 @@ def discover_and_load_models():
 
 registry = discover_and_load_models()
 
-st.title("👁️ Eye Disease Detection")
-st.write("Upload a retinal / eye image to classify **Cataract**, **Diabetic Retinopathy**, **Glaucoma**, or **Normal**.")
+st.markdown("""
+<div class="hero">
+  <div class="eyebrow">AI assisted retinal image screening</div>
+  <h1>Eye Disease Detection</h1>
+  <p>Upload a retinal image to explore a model prediction across four eye health categories.</p>
+</div>
+""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.markdown("## ⚙️ Analysis settings")
+    st.caption("Choose the trained model used for this image.")
 
 if not registry:
-    st.error("No trained models found in `backend/model/`.")
+    st.error("No trained models found in `backend/model/`. Add a .keras or .h5 model to continue.")
     st.stop()
 
-selected_id = st.selectbox(
-    "Select Model",
-    options=list(registry.keys()),
-    format_func=lambda k: f"{k} ({registry[k]['meta'].get('architecture')})",
-)
+with st.sidebar:
+    selected_id = st.selectbox(
+        "Model",
+        options=list(registry.keys()),
+        format_func=lambda k: f"{k} · {registry[k]['meta'].get('architecture', 'model')}",
+    )
 active = registry[selected_id]
 meta = active["meta"]
-class_names = meta["class_names"]
+class_names = meta.get("class_names", ["Cataract", "Diabetic Retinopathy", "Glaucoma", "Normal"])
+with st.sidebar:
+    st.markdown("---")
+    st.markdown("**Model details**")
+    st.caption(f"Architecture: {meta.get('architecture', 'Not specified')}")
+    if meta.get("test_accuracy") is not None:
+        st.caption(f"Reported test accuracy: {float(meta['test_accuracy'])*100:.1f}%")
+    st.caption("Predictions are for educational demonstration and are not a medical diagnosis.")
 
-uploaded_file = st.file_uploader("Choose an eye image", type=["jpg", "jpeg", "png", "bmp"])
+left, right = st.columns([1.05, .95], gap="large")
+with left:
+    st.markdown('<div class="card"><div class="section-label">01 · Add an image</div><h3 style="margin-top:0">Upload retinal image</h3><p class="hint">Choose a clear JPG, PNG, or BMP image to begin.</p></div>', unsafe_allow_html=True)
+    uploaded_file = st.file_uploader("Choose an eye image", type=["jpg", "jpeg", "png", "bmp"], label_visibility="collapsed")
+    if uploaded_file is None:
+        st.info("Your image preview and analysis will appear here after you upload a file.")
+    else:
+        try:
+            image = Image.open(uploaded_file).convert("RGB")
+            st.image(image, caption=uploaded_file.name, use_container_width=True)
+        except Exception as exc:
+            st.error(f"Could not read this image: {exc}")
+            image = None
 
-if uploaded_file is not None:
-    image = Image.open(uploaded_file).convert("RGB")
-    st.image(image, caption="Uploaded Image", width=360)
+with right:
+    st.markdown('<div class="card"><div class="section-label">02 · Review result</div><h3 style="margin-top:0">Model analysis</h3><p class="hint">Run the selected model to see its predicted category and class scores.</p></div>', unsafe_allow_html=True)
+    if uploaded_file is not None and image is not None:
+        if st.button("✨  Analyze image", type="primary", use_container_width=True):
+            with st.spinner("Analyzing..."):
+                img_arr = np.array(image)
+                img_size = tuple(meta.get("img_size", [224, 224]))
+                resized = cv2.resize(img_arr, img_size)
+                batch = np.expand_dims(resized, axis=0)
 
-    if st.button("Predict Disease", type="primary"):
-        with st.spinner("Analyzing..."):
-            img_arr = np.array(image)
-            img_size = tuple(meta.get("img_size", [224, 224]))
-            resized = cv2.resize(img_arr, img_size)
-            batch = np.expand_dims(resized, axis=0)
+                preds = active["model"].predict(batch, verbose=0)[0]
+                pred_idx = int(np.argmax(preds))
+                predicted_class = class_names[pred_idx]
+                confidence = float(preds[pred_idx])
 
-            preds = active["model"].predict(batch, verbose=0)[0]
-            pred_idx = int(np.argmax(preds))
-            predicted_class = class_names[pred_idx]
-            confidence = float(preds[pred_idx])
+                badge, color, desc = DISEASE_INFO.get(predicted_class, (predicted_class, "#2563eb", ""))
+                st.markdown(f'<div class="result-box"><div class="section-label">Most likely category</div><h2 style="margin:.2rem 0;color:{color}">{badge}</h2><span>{desc}</span></div>', unsafe_allow_html=True)
+                st.metric("Model confidence", f"{confidence * 100:.1f}%")
+                if desc:
+                    st.caption("A model estimate can be wrong; consult an eye care professional for diagnosis or treatment.")
+                st.markdown("#### Scores by category")
+                for c_name, p_val in sorted(zip(class_names, preds), key=lambda x: float(x[1]), reverse=True):
+                    prob = float(p_val)
+                    st.write(f"{c_name} · {prob * 100:.1f}%")
+                    st.progress(max(0.0, min(prob, 1.0)))
+    else:
+        st.markdown('<div class="card"><p class="hint">Waiting for an image. Upload one on the left, then start the analysis.</p></div>', unsafe_allow_html=True)
 
-            badge, color, desc = DISEASE_INFO.get(predicted_class, (predicted_class, "#2563eb", ""))
-            st.success(f"**Prediction:** {badge} — **Confidence:** {confidence * 100:.2f}%")
-            if desc:
-                st.write(desc)
-
-            st.subheader("Class Probabilities")
-            for c_name, p_val in sorted(zip(class_names, preds), key=lambda x: float(x[1]), reverse=True):
-                prob = float(p_val)
-                st.write(f"{c_name}: `{prob * 100:.2f}%`")
-                st.progress(prob)
+st.markdown('<div class="footer-note">AI assisted screening demo · Not a substitute for professional eye care</div>', unsafe_allow_html=True)
